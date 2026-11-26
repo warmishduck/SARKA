@@ -22,8 +22,9 @@ import {CREATURES} from './creatures.js'
 
 /**
  * @typedef {Object} Quest
- * @property {{mlTarget: string, objectSize: {radius: number, height: number}, modelUrl?: string}} find -
- *   The free-standing object the item is found at, recognised like an `mlTarget` exhibit.
+ * @property {{mlTarget: string, objectSize: Object, mount?: 'wall', modelUrl?: string, fitHint?: string}} find -
+ *   The object the item is found at, recognised like an `mlTarget` exhibit (its fields mean the same).
+ *   `fitHint` is the i18n key that asks to fit it into the stencil, if not the air purifier's.
  */
 
 /**
@@ -107,6 +108,12 @@ export const EXHIBITS = {
   // /?scan&c=test-panel-granny. They do not fit side by side behind the 36 cm box (the ghost alone is 24 cm wide).
   'test-panel': {creatures: [at('ghost', 0, 0, {...GROUNDED, targetHeight: 1.0})], ...PANEL},
   'test-panel-granny': {creatures: [at('granny', 0, 0, {...GROUNDED, targetHeight: 1.0})], ...PANEL},
+  // The sock quest for the office: /?scan&c=test-quest-office. The ghost at the abstract painting asks
+  // for its sock, which is at the electrical panel. After office-painting, which stays the painting's default.
+  'test-quest-office': {
+    creatures: [alone('ghost', {hop: true})], imageTarget: 'abstract-painting',
+    quest: {find: {...PANEL, fitHint: 'questFitPanel'}},
+  },
 }
 
 // What the welcome page shows (the page you get without a code): a preview of the creatures

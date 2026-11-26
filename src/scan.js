@@ -132,6 +132,7 @@ const ITEM_HEIGHT = 0.3          // how tall the sock is drawn (bigger than a re
 const ITEM_HOVER = 0.08          // how high it floats above the floor
 const ITEM_TOWARD_VIEWER = 0.25  // how far in front of the object's near face it appears
 const ITEM_SPIN = 1.2            // radians per second, so it catches the eye
+const ITEM_WALL_GAP = 0.15       // at a box on a wall: how far in front of its face the item floats
 const GIVEN_ITEM_SIDE = 0.4      // where the given sock stands beside the creature, in creature heights
 
 const FLOOR_SAMPLE_SECONDS = 0.1   // between two readings of the floor's height
@@ -898,12 +899,12 @@ const scanPipelineModule = () => {
       hint.setText(TEXT.scanMove)
       return
     }
-    if (wallSeat) {
-      placeOnWallBox()
-      return
-    }
     if (quest?.step === 'looking') {
       placeItem(camera)
+      return
+    }
+    if (wallSeat) {
+      placeOnWallBox()
       return
     }
     if (exhibit.mlTarget) {
@@ -1035,6 +1036,7 @@ const scanPipelineModule = () => {
     objectFoundSeconds = 0
     pendingTap = null
     stencilUnitsPerMetre = 0
+    wallSeat = null
     glow = createObjectGlow(XR8.Threejs.xrScene().scene)
     hint = createHint('')
   }
@@ -1051,27 +1053,37 @@ const scanPipelineModule = () => {
     questCreature.setShown(false)
     lookAfresh({creatures: [], fitHint: 'questFitFind', ...questExhibit.quest.find})
     state = 'found'
-    hint.setText(TEXT.questFitFind)
+    hint.setText(TEXT[exhibit.fitHint])
     startMlDetection()
   }
 
-  /** The other object has been recognised: the sock floats just in front of it. */
+  /**
+   * The other object has been recognised: the sock floats just in front of it, near the floor, or,
+   * for a box on a wall, level with the box's middle, so it is in view without tilting the phone.
+   */
   const placeItem = (camera) => {
     if (!quest.send('itemShown')) {
       return
     }
     debug?.set('quest', quest.step)
     const upm = unitsPerMetre()
-    const toCamera = new THREE.Vector3(camera.position.x - objectPosition.x, 0, camera.position.z - objectPosition.z)
-    if (toCamera.lengthSq() > 1e-8) {
-      toCamera.normalize()
-    } else {
-      toCamera.set(0, 0, 1)
-    }
     item = createSock()
     item.root.scale.setScalar(ITEM_HEIGHT * upm)
-    item.root.position.copy(objectPosition).addScaledVector(toCamera, ITEM_TOWARD_VIEWER * upm)
-    item.baseY = objectPosition.y + ITEM_HOVER * upm
+    if (wallSeat) {
+      const {boxCentre, yaw, size} = wallSeat
+      const outOfWall = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw))
+      item.root.position.copy(boxCentre).addScaledVector(outOfWall, size.depth / 2 + ITEM_WALL_GAP * upm)
+      item.baseY = boxCentre.y - ITEM_HEIGHT * upm / 2
+    } else {
+      const toCamera = new THREE.Vector3(camera.position.x - objectPosition.x, 0, camera.position.z - objectPosition.z)
+      if (toCamera.lengthSq() > 1e-8) {
+        toCamera.normalize()
+      } else {
+        toCamera.set(0, 0, 1)
+      }
+      item.root.position.copy(objectPosition).addScaledVector(toCamera, ITEM_TOWARD_VIEWER * upm)
+      item.baseY = objectPosition.y + ITEM_HOVER * upm
+    }
     item.root.position.y = item.baseY
     XR8.Threejs.xrScene().scene.add(item.root)
     debug?.set('item', item.root.position)

@@ -411,7 +411,8 @@ body.welcome-page {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 116px);
 }
 
-/* The quest's extras (quest-ui.js), stacked above the camera button. */
+/* The quest's extras (quest-ui.js): the note and hint at the top, so they do not cover the creature
+   or the item in the middle of the view; the button above the camera button. */
 .ui.ui-quest {
   z-index: 11;   /* above the exhibit view's own overlay, which is added later */
 }
@@ -422,7 +423,7 @@ body.welcome-page {
   font-weight: 700;
 }
 .ui-quest-hint {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 180px);
+  top: calc(env(safe-area-inset-top, 0px) + 116px);  /* below the carrying note */
   border-radius: 18px;
 }
 .ui .ui-quest-button {
