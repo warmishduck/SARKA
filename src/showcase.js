@@ -13,6 +13,7 @@ import {loadMiniGame} from './minigames/registry.js'
 import {artUrl, modelUrl} from './models'
 import {measureModel, pinRootHorizontally} from './rig'
 import {playSound} from './sound'
+import {createSmoke} from './smoke'
 import {createSparkBurst} from './spark'
 import {createStoneWall} from './stone-wall'
 
@@ -88,6 +89,7 @@ export const createShowcase = ({
   const dust = items.map(() => null)                  // the puff as its wall starts to sink
   const sunk = items.map(() => false)                 // its wall is gone
   const carryActions = items.map(() => null)          // its walkAnim action while the anchor carries it
+  const smokes = items.map(() => null)                // the smoke look of items with `smoke`
 
   let finished = 0    // how many models have loaded (or failed to)
   let carried = false // the anchor is carrying the creatures along (setMoving)
@@ -269,6 +271,9 @@ export const createShowcase = ({
 
         group.add(model)
         models[index] = model
+        if (items[index].smoke) {
+          smokes[index] = createSmoke(model, box)
+        }
 
         // Animated models come back with a mixer that is already playing their idle clip.
         if (mixer) {
@@ -595,6 +600,7 @@ export const createShowcase = ({
       now = t
       mixerByIndex.forEach((mixer) => mixer && mixer.update(dt))
       glows.forEach((glow) => glow && updateGlow(glow, dt, t))
+      smokes.forEach((smoke) => smoke && smoke.update(t))
       activeSparks.forEach((spark) => spark && spark.update(dt))
 
       walls.forEach((wall, i) => {

@@ -110,6 +110,8 @@ export const EXHIBITS = {
   'test-panel-granny': {creatures: [at('granny', 0, 0, {...GROUNDED, targetHeight: 1.0})], ...PANEL},
   // The sock quest for the office: /?scan&c=test-quest-office. The ghost at the abstract painting asks
   // for its sock, which is at the electrical panel. After office-painting, which stays the painting's default.
+  // The smoke cat (black fur, drifting smoke) on the abstract painting: /?scan&c=test-cat. It walks on the spot.
+  'test-cat': {creatures: [at('blackcat', 0, -0.2, {...GROUNDED, targetHeight: 0.9})], imageTarget: 'abstract-painting'},
   'test-quest-office': {
     creatures: [alone('ghost', {hop: true})], imageTarget: 'abstract-painting',
     quest: {find: {...PANEL, fitHint: 'questFitPanel'}},
