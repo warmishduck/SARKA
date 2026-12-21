@@ -138,11 +138,14 @@ export const wallDistance = (points, origin, towards, {angle = WALL_SEARCH_ANGLE
  * @param {THREE.Vector3} cameraPosition - The camera's world position.
  * @param {THREE.Vector3} forward - The camera's unit view direction, in world space.
  * @param {number} contentHeight - How tall the tallest creature to place is, unscaled.
+ * @param {{keepInFront?: boolean}} [options] - `keepInFront` (default true) makes room between the visitor
+ *   and the wall for what stands behind the spot (a stone wall and the creature waiting behind it). False
+ *   for a creature that stands alone: its size then does not depend on how near the wall the visitor is.
  * @returns {{position: THREE.Vector3, yaw: number, scale: number} | null} Where to stand the
  *   content, the turn that makes it (facing +z, as in the AR view) face the camera, and how much
  *   to shrink it; null while the camera is not looking down at the floor.
  */
-export const floorSpot = (objectPosition, cameraPosition, forward, contentHeight) => {
+export const floorSpot = (objectPosition, cameraPosition, forward, contentHeight, {keepInFront = true} = {}) => {
   if (forward.y >= FLOOR_PITCH) {
     return null
   }
@@ -162,7 +165,7 @@ export const floorSpot = (objectPosition, cameraPosition, forward, contentHeight
   // The whole exhibit, not just its spot, has to stand in front of the wall: first move it in
   // towards the visitor, then shrink it. Less than that is not possible, the wall is too close.
   const objectAlong = (objectPosition.x - cameraPosition.x) * heading.x + (objectPosition.z - cameraPosition.z) * heading.z
-  if (objectAlong > WALL_GAP && contentHeight > 0) {
+  if (keepInFront && objectAlong > WALL_GAP && contentHeight > 0) {
     const reach = contentHeight * CONTENT_DEPTH_SHARE
     const room = (from) => objectAlong - WALL_GAP - from
     if (reach * scale > room(along)) {

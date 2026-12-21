@@ -147,5 +147,11 @@ const local = localFloorHeight(all, {x: 1, z: -2}, 2)
 check('round the object it finds the real floor', local !== null && Math.abs(local - 0.02) < 0.03, String(local))
 check('far from any points: no floor', localFloorHeight(all, {x: 1 + LOCAL_FLOOR_RADIUS * 5, z: 5}, 2) === null)
 
+const standingAlone = floorSpot(new THREE.Vector3(0, 1.9, 2), camera, looking(35), acornAlone, {keepInFront: false})
+check('a creature standing alone is not shrunk by a near wall',
+  standingAlone && near(standingAlone.scale, 1.9 * MAX_HEIGHT_SHARE / acornAlone),
+  standingAlone && `scale=${standingAlone.scale.toFixed(3)}`)
+
+
 console.log(failures === 0 ? '\nALL FLOOR SPOT CHECKS PASSED' : `\n${failures} CHECK(S) FAILED`)
 process.exit(failures ? 1 : 0)

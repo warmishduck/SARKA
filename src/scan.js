@@ -1270,7 +1270,9 @@ const scanPipelineModule = () => {
           objectPosition.clone().setY(objectPosition.y - floorY),
           camera.position.clone().setY(camera.position.y - floorY),
           forward,
-          tallestCreature(exhibit)
+          tallestCreature(exhibit),
+          // The quest creature has no stone wall behind it, so standing near the wall must not shrink it.
+          {keepInFront: !quest}
         )
         if (anchor) {
           anchor.position.y += floorY
