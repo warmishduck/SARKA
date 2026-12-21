@@ -63,6 +63,10 @@ export const initScenePipelineModule = (exhibit, {anchor = null, puzzlesEnabled 
   const lockStyle = anchor ? 'wall' : 'silhouette'
   const hidesBehindWall = lockStyle === 'wall' && puzzlesEnabled &&
     exhibit.creatures.some((placement) => ({...CREATURES[placement.id], ...placement}).puzzle)
+  // "Tap a creature, it reacts" would be a false promise when no creature here reacts to a tap.
+  const tapHint = exhibit.creatures.some((placement) => ({...CREATURES[placement.id], ...placement}).tapHint !== false)
+  // A creature that lands on the floor below a wall box ends out of frame when the phone faces the wall.
+  const hintKey = exhibit.seat === 'floor' ? 'hintFloor' : hidesBehindWall ? 'hintWall' : 'hintCreatures'
   // The creature showcase, created in initXrScene.
   let showcase = null
 
@@ -109,7 +113,7 @@ export const initScenePipelineModule = (exhibit, {anchor = null, puzzlesEnabled 
 
   // Shows a hint until the person acts on it (or a while passes).
   const showHint = () => {
-    if (!creatureHint) {
+    if (!creatureHint || (hintKey === 'hintCreatures' && !tapHint)) {
       return
     }
     ui.showHint()
@@ -238,8 +242,7 @@ export const initScenePipelineModule = (exhibit, {anchor = null, puzzlesEnabled 
         },
         onPhoto: canTakePhoto ? takePhoto : null,
         onGesture: resumeAudio,
-        // A creature that lands on the floor below a wall box ends out of frame when the phone faces the wall.
-        creaturesHint: exhibit.seat === 'floor' ? 'hintFloor' : hidesBehindWall ? 'hintWall' : 'hintCreatures',
+        creaturesHint: hintKey,
       })
       ui.setLoading(0, exhibit.creatures.length)
 

@@ -11,7 +11,6 @@ const SHELLS = [
   {inflate: 0.018, alpha: 0.75, cut: 0.34, freq: 5.0, rise: 0.35},
   {inflate: 0.050, alpha: 0.60, cut: 0.42, freq: 4.0, rise: 0.50},
   {inflate: 0.095, alpha: 0.50, cut: 0.50, freq: 3.0, rise: 0.65},
-  {inflate: 0.120, alpha: 0.30, cut: 0.60, freq: 2.2, rise: 0.80},
 ]
 const PUFFS = 130
 const PUFF_RISE = 0.55        // how far a puff climbs in its life, as a share of the model's height
@@ -100,12 +99,18 @@ const makeShell = (mesh, layer, clock, meshHeight) => {
       float push = 0.55 + 0.9 * sNoise(position * (3.0 / ${meshHeight.toFixed(3)}) + vec3(0.0, -uTime * 0.6, 0.0));
       transformed += normalize(normal) * uInflate * push;
       transformed.y += uInflate * 1.2 * sNoise(position * (5.0 / ${meshHeight.toFixed(3)}) + vec3(7.0, -uTime * 0.9, 3.0));`)
+    // Faded out where the shell turns edge-on to the camera: a hard silhouette edge showed the
+    // low-poly facets as a grey outline on a light floor.
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', 'varying float vFacing;\nvoid main() {')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vFacing = abs(dot(normalize(normalMatrix * objectNormal), normalize(-mvPosition.xyz)));`)
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `uniform float uTime;\nuniform float uMinY;\nuniform float uHeight;\nuniform float uAlpha;\nuniform float uCut;\nuniform float uFreq;\nuniform float uRise;\nvarying vec3 vRest;\n${NOISE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `uniform float uTime;\nuniform float uMinY;\nuniform float uHeight;\nuniform float uAlpha;\nuniform float uCut;\nuniform float uFreq;\nuniform float uRise;\nvarying vec3 vRest;\nvarying float vFacing;\n${NOISE_GLSL}\nvoid main() {`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         float n = sFbm(vRest * uFreq + vec3(0.0, -uTime * uRise, 0.0));
         float low = clamp((vRest.y - uMinY) / (uHeight * ${FEET_FADE.toFixed(2)}), 0.0, 1.0);
-        diffuseColor.a = uAlpha * smoothstep(uCut, uCut + 0.22, n) * mix(1.6, 1.0, low);`)
+        diffuseColor.a = uAlpha * smoothstep(uCut, uCut + 0.22, n) * mix(1.6, 1.0, low) * smoothstep(0.05, 0.6, vFacing);`)
   }
   material.customProgramCacheKey = () => `smoke-shell`
   const shell = new THREE.SkinnedMesh(mesh.geometry, material)

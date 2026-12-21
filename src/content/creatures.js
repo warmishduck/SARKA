@@ -32,6 +32,7 @@
 //               Optional: without one it glides out.
 //   smoke      true: the creature is drawn as black smoke (dissolving paws, drifting shells, rising puffs;
 //               see smoke.js). Meant for dark models.
+//   tapHint    false: no "tap a creature, it reacts" hint (for creatures that do nothing on a tap)
 // A placement in an exhibit can override any of these for that one exhibit.
 
 export const CREATURES = {
@@ -42,6 +43,6 @@ export const CREATURES = {
   // round to face the visitor. Its clips are baked cloth (shape keys): Idle sways, Fly streams back while it moves out.
   // Test model from a WhatsApp file, rigged in Blender (34 bones). Its one clip, Walk, is a 1 s walk cycle in place,
   // so it plays as its idle loop; code moves it. Black fur plus the smoke look makes it a demon cat.
-  blackcat: {file: 'CatWalk.glb', targetHeight: 0.5, phase: 0, hover: 0, bob: 0, hop: false, smoke: true},
+  blackcat: {file: 'CatWalk.glb', targetHeight: 0.5, phase: 0, hover: 0, bob: 0, hop: false, smoke: true, tapHint: false},
   ghost: {file: 'AnotherGhost.glb', targetHeight: 0.5, phase: 0, yaw: Math.PI, hop: false, walkAnim: 'Fly'},
 }
