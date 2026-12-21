@@ -983,13 +983,12 @@ const scanPipelineModule = () => {
     debug?.set('anchor scale', anchor.scale)
     glow.hide()
     hint.remove()
-    if (quest) {
-      // The size stays the first one: placed again from close to the wall, floorSpot would shrink it.
-      questAnchor = {position: anchor.position.clone(), yaw: anchor.yaw, scale: questAnchor?.scale ?? anchor.scale}
+    if (quest && !questAnchor) {
+      questAnchor = {position: anchor.position.clone(), yaw: anchor.yaw, scale: anchor.scale}
     }
     if (questCreature) {
-      // Back at the quest creature: the same one, standing where its object is seen now.
-      questCreature.jumpTo({...questAnchor, position: anchor.position.clone()})
+      // Back at the quest creature: it reappears just where it stood and as big as it was. Placing it
+      // again from the new sighting gave it a very different size.
       questCreature.setShown(true)
       exhibitModule = questCreature
       onQuestCreatureShown()
