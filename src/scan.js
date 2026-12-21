@@ -459,11 +459,17 @@ const scanPipelineModule = () => {
    */
   const onWallBoxRecognised = (shape, view, distance) => {
     const metres = exhibit.objectSize
-    if (distance > 0) {
-      stencilUnitsPerMetre = distance / shape.distance
+    // The points can lie (on the phone: 92.84 units for a box 1.3 m away, the sock landed 14 m up).
+    // A reading outside the plausible scale is dropped, and the distance always follows the scale
+    // actually used, so a clamped scale can no longer go with a raw, far-off distance.
+    const reading = distance > 0 ? distance / shape.distance : 0
+    const plausible = reading >= DEFAULT_UNITS_PER_METRE / UNITS_PER_METRE_RANGE &&
+      reading <= DEFAULT_UNITS_PER_METRE * UNITS_PER_METRE_RANGE
+    if (plausible) {
+      stencilUnitsPerMetre = reading
     }
     const upm = unitsPerMetre()
-    const faceDistance = distance > 0 ? distance : shape.distance * upm
+    const faceDistance = shape.distance * upm
     const middle = screenRay(view.left + shape.centreX, view.top + (shape.topY + shape.bottomY) / 2)
     const top = screenRay(view.left + shape.centreX, view.top + shape.topY)
     const scale = OBJECT_SCALE_FALLBACK * upm / DEFAULT_UNITS_PER_METRE
@@ -472,7 +478,9 @@ const scanPipelineModule = () => {
     if (sit && exhibit.seat === 'floor') {
       sit = dropToFloor(sit, size.height, size.depth, currentFloorY(), WALL_FLOOR_GAP * upm, tallestCreature(exhibit) * scale)
     }
-    debug?.set('units per metre', `${upm.toFixed(2)} (${distance > 0 ? `wall box, ${faceDistance.toFixed(2)} away` : 'no points on the box: guessed'})`)
+    const source = plausible ? 'wall box'
+      : distance > 0 ? `points said ${distance.toFixed(2)}: dropped, guessed` : 'no points on the box: guessed'
+    debug?.set('units per metre', `${upm.toFixed(2)} (${source}, ${faceDistance.toFixed(2)} away)`)
     if (!sit) {
       debug?.set('wall box', 'the top ray missed the face: try again')
       startMlDetection()
