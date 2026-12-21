@@ -51,7 +51,7 @@ export const loadModel = (modelUrl) => {
       }
     }
   })
-  worker.postMessage({type: 'load', modelUrl})
+  worker.postMessage({type: 'load', modelUrl, backend: new URLSearchParams(location.search).has('cpu') ? 'cpu' : undefined})
   offscreen = document.createElement('canvas')
   offscreen.width = INPUT_SIZE
   offscreen.height = INPUT_SIZE

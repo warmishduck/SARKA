@@ -40,10 +40,14 @@ let labels = []
 
 /**
  * @param {string} modelUrl - A Teachable Machine model folder (model.json and metadata.json in it).
+ * @param {string} [backend] - 'cpu' runs the model on the processor instead of the GPU (a phone test switch, ?cpu).
  */
-const load = async (modelUrl) => {
+const load = async (modelUrl, backend) => {
   const started = performance.now()
   await importTf()
+  if (backend === 'cpu') {
+    await tf.setBackend('cpu')
+  }
   await tf.ready()
   const base = modelUrl.endsWith('/') ? modelUrl : modelUrl + '/'
   const [loaded, metadata] = await Promise.all([
@@ -80,6 +84,6 @@ const classify = async ({count, width, height, pixels}) => {
 }
 
 onmessage = ({data}) => {
-  const job = data.type === 'load' ? load(data.modelUrl) : classify(data)
+  const job = data.type === 'load' ? load(data.modelUrl, data.backend) : classify(data)
   job.catch((error) => postMessage({type: 'error', message: String(error?.message ?? error)}))
 }
